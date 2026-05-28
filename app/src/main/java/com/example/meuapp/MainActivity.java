@@ -8,6 +8,8 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ListView;
 
 import androidx.activity.EdgeToEdge;
@@ -21,6 +23,9 @@ import java.util.ArrayList;
 public class MainActivity extends AppCompatActivity {
 
     SQLiteDatabase sqLiteDatabase;
+    ArrayAdapter<String> adapter;
+    ListView lv;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,20 +33,31 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         sqLiteDatabase = openOrCreateDatabase("notas", MODE_PRIVATE, null);
-        ListView lv= findViewById(R.id.listView);
+        lv= findViewById(R.id.listView);
+        EditText edText = findViewById(R.id.etTitulo);
+        ImageButton imageButton = findViewById(R.id.imageButton);
+        imageButton.setOnClickListener(v -> {
+            ContentValues contentValues = new ContentValues();
+            contentValues.put("titulo", edText.getText().toString());
+            contentValues.put("nota", edText.getText().toString());
+            sqLiteDatabase.insert("notas", null, contentValues);
+            listagem();
+        });
 
         sqLiteDatabase.execSQL("CREATE TABLE IF NOT EXISTS notas(id INTEGER PRIMARY KEY AUTOINCREMENT, titulo TEXT, nota TEXT)");
 //        String titulo = "João";
 //        sqLiteDatabase.execSQL("INSERT INTO notas VALUES()");
 
         /* nomeColuna, valor*/
-        ContentValues contentValues = new ContentValues();
-        contentValues.put("titulo", "joao");
-        contentValues.put("nota", "77");
 
-        sqLiteDatabase.insert("notas", null, contentValues);
 
-        Cursor c=sqLiteDatabase.rawQuery("SELECT id, id*10, titulo, nota FROM notas", null);
+
+//        Cursor c=sqLiteDatabase.rawQuery("SELECT id, id*10, titulo, nota FROM notas", null)
+
+    }
+
+    public void listagem(){
+        Cursor c=sqLiteDatabase.rawQuery("SELECT * FROM notas", null);
         c.moveToFirst();
         ArrayList<Nota> listaNotas = new ArrayList<>();
         ArrayList<String> listaTitulos = new ArrayList<>();
@@ -61,7 +77,7 @@ public class MainActivity extends AppCompatActivity {
 
         }
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, android.R.id.text1, listaTitulos);
+        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, android.R.id.text1, listaTitulos);
         lv.setAdapter(adapter);
     }
 }
